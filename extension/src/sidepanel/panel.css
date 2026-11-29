@@ -1057,6 +1057,10 @@ button.detected-title:hover { text-decoration: underline; text-underline-offset:
 .fu-link:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 .fu-x { flex: none; width: 28px; height: 28px; margin-top: -4px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 18px/1 Geist, sans-serif; cursor: pointer; }
 .fu-x:hover { background: var(--hover); color: var(--fg); }
+.fu-tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); font: 600 10.5px Geist, sans-serif; vertical-align: 1px; white-space: nowrap; }
+.fu-actions .fu-notjob { margin-left: auto; color: var(--muted); }
+.fu-undo, .fu-learned { margin: 0; font-size: 12px; color: var(--muted); }
+.fu-undo { padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--fg); }
 .fu-empty { margin: 0; padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; font-size: 13px; color: var(--muted); text-align: center; }
 .fu-how { font-size: 12px; color: var(--muted); }
 .fu-how summary { display: inline-block; cursor: pointer; list-style: none; color: var(--muted-2); text-decoration: underline; text-underline-offset: 3px; }
