@@ -39,12 +39,12 @@ export type NotJob = { from: string; subject: string; words: string[]; at: numbe
 
 const OFFER = /\b(offer letter|pleased to offer|happy to offer|excited to offer|delighted to offer|extend (you )?an offer|job offer|offer of employment|verbal offer|formal offer)\b/;
 /** The job's gone: closed, filled, on hold, or the student withdrew. Nothing to do but take it off the list. */
-const WITHDRAWN = /\b((you ve|you have|has been|have been|was|successfully) withdrawn|withdrawal (of your application|confirmed|request|confirmation)|your application (has been |was )?withdrawn|(position|role|job|opening|requisition|posting) (has been |was |is )?(closed|cancell?ed|filled|removed|put on hold|placed on hold|on hold)|no longer (accepting applications|hiring for|available|open)|hiring freeze|decided not to fill)\b/;
+const WITHDRAWN = /\b(sorry to see you go|(you ve|you have|has been|have been|was|successfully) withdrawn|withdrawal (of your application|confirmed|request|confirmation)|your application (has been |was )?withdrawn|(position|role|job|opening|requisition|posting) (has been |was |is )?(closed|cancell?ed|filled|removed|put on hold|placed on hold|on hold)|no longer (accepting applications|hiring for|available|open)|hiring freeze|decided not to fill)\b/;
 const REJECTED = /\b(unfortunately|regret to inform|not (to )?(be )?mov(e|ing) forward|decided (to )?(pursue|move forward with|proceed with|go with) (other|another)|other candidates|another candidate|no longer (being )?consider|will not be (moving|proceeding|advancing)|not (been )?selected|won t be moving forward|not a fit at this time|not be advancing|unable to (offer|move forward)|not able to (offer|move forward))\b/;
 const ASSESSMENT = /\b(coding (challenge|assessment|test|exercise)|online assessment|technical (assessment|exercise|challenge)|skills? (assessment|test)|take ?home|hirevue|codesignal|hackerrank|codility|karat|pymetrics|testgorilla|assessment (invitation|invite|link)|complete (the|your|an|this) (online )?assessment|video assessment|game based assessment)\b/;
 const INTERVIEW = /\b(interview|phone screen|screening call|recruiter (call|screen|chat)|schedule (a|some) (time|call|chat|conversation)|your availability|times that work|move you forward|moving you forward|next round|final round|onsite|superday|invite you to (speak|chat|meet|interview|a call)|meet with the team|hiring manager)\b/;
 /** Any other next step or follow-up: something the student is asked to do, or someone checking in. */
-const FOLLOW_UP = /\b(next steps?|follow(ing)? ?up|checking in|check in|action (required|needed)|please (complete|submit|confirm|respond|reply|let (us|me) know|fill out|sign|review|schedule|book|select|upload|provide|send)|complete (your|the|this) (application|profile|form|questionnaire|survey|background check)|background check|(provide|send|list of) references|reference check|get back to (you|us|me)|let (me|us) know|would (love|like) to (chat|connect|talk|speak|meet|hear|learn)|reach(ing)? out|update on your application|status of your application|application (status|update)|still interested|are you (still )?(available|free|interested)|when (are you|would you be) (free|available)|book a time|pick a time|calendly|messaged you|sent you a message|new message from)\b/;
+const FOLLOW_UP = /\b(next steps?|follow(ing)? ?up|checking in|check in|action (required|needed)|please (complete|submit|confirm|respond|reply|let (us|me) know|fill out|sign|review|schedule|book|select|upload|provide|send)|complete (your|the|this) (application|profile|form|questionnaire|survey|background check)|background check|(provide|send|list of) references|reference check|get back to (you|us|me)|let (me|us) know|would (love|like) to (chat|connect|talk|speak|meet|hear|learn)|reach(ing)? out|update on your application|status of your application|application (status|update)|still interested|are you (still )?(available|free|interested)|when (are you|would you be) (free|available)|book a time|pick a time|calendly|messaged you|sent you (a|\d+|two|three) (new )?messages?|new messages? from|unread messages?)\b/;
 /** Words that say an email is about a job. */
 const JOBISH = /\b(application|applied|applying|apply|role|position|candida(te|cy)|recruit(er|ing|ment)?|interview|hiring|opportunit(y|ies)|internship|intern|job|offer|resume|talent|onboarding)\b/;
 /** Words only an email about the student's own application says: these win over anything that looks like noise. */
@@ -54,7 +54,7 @@ const CONFIRMED = /\b(thank(s| you) for (applying|your application|your interest
  * Not about the student's applications: receipts and shipping, sign-in and account mail, sales and newsletters,
  * events, and job-board alerts ("new jobs for you", "X is hiring") that list jobs rather than answer one.
  */
-const NOISE = /\b(order (confirmation|number|has shipped|shipped|delivered)|your order|receipt|invoice|payment (received|due|confirmation|failed)|has shipped|out for delivery|tracking number|refund|verify your (email|account)|verification code|security (alert|code)|sign ?in (attempt|code)|new (sign ?in|login)|password reset|reset your password|two factor|2fa|one time (pass)?code|confirm your email|\d+ ?% off|on sale|flash sale|discount|promo code|coupon|limited time|free trial|your subscription|newsletter|webinar|register now|rsvp|digest|weekly (roundup|recap|update)|job alert|jobs? (for you|you may|you might|we think)|new jobs|recommended jobs|jobs? recommended|top job picks|jobs matching|similar jobs|based on your (profile|search|preferences)|(is|are) hiring|apply now to|viewed your profile|profile views|appeared in \d+ searches|connection request|invitation to connect|endorsed you|people you may know|trending|career fair|info session|virtual event|survey about|rate your experience|how did we do)\b/;
+const NOISE = /\b(order (confirmation|number|has shipped|shipped|delivered)|your order|receipt|invoice|payment (received|due|confirmation|failed)|has shipped|out for delivery|tracking number|refund|verify your (email|account)|verification code|security (alert|code)|sign ?in (attempt|code)|new (sign ?in|login)|password reset|reset your password|two factor|2fa|one time (pass)?code|confirm your email|\d+ ?% off|on sale|flash sale|discount|promo code|coupon|limited time|free trial|your subscription|newsletter|webinar|register now|rsvp|digest|weekly (roundup|recap|update)|job alert|jobs? (for you|you may|you might|we think)|new jobs|recommended jobs|jobs? recommended|top job picks|jobs matching|similar jobs|based on your (profile|search|preferences)|new job match|job match|saved search|new matches|apply now|candidate account|verify your|on behalf of|(is|are) hiring|apply now to|viewed your profile|profile views|appeared in \d+ searches|connection request|invitation to connect|endorsed you|people you may know|trending|career fair|info session|virtual event|survey about|rate your experience|how did we do)\b/;
 /** The hiring systems recruiters send from: an email from one is about a job. */
 const ATS = /(^|\.)(greenhouse|greenhouse-mail|lever|hire\.lever|myworkday|myworkdayjobs|workday|icims|smartrecruiters|ashbyhq|ashby|workable|jobvite|bamboohr|breezy|breezyhr|recruitee|teamtailor|rippling|successfactors|taleo|paylocity|ultipro|jazzhr|applytojob|gem|goodtime|modernloop|hirevue|codesignal|hackerrank|codility|karat|pymetrics|eightfold|phenom|avature|oraclecloud|dover|trinethire|paradox|olivia|beamery|yello|symplicity|handshake|joinhandshake)\.(com|io|co|net|ai)$/;
 /** Job boards: their alerts are noise unless the email is about the student's own application or a message. */
@@ -105,6 +105,9 @@ export function jobFor(row: MailRow, jobs: ScanJob[]) {
 
 /** "Thank you for applying to Notion!" → "Notion"; "Stripe Recruiting" → "Stripe". Blank when it can't tell. */
 export function companyFromEmail(row: MailRow) {
+  // Handshake and job boards: "LA Pension Planners and others sent you 2 new messages" → "LA Pension Planners".
+  const messaged = /^(.{2,60}?)(?: and (?:\d+ )?others?)? (?:sent you|messaged you)\b/i.exec(row.subject);
+  if (messaged?.[1]) return messaged[1].trim();
   const said = /\b(?:applying|application|applied|interest|interviewing) (?:to|at|with|for|in) (?:the )?(?:[\w ,&'-]{2,60}? (?:position|role|job) at )?([A-Z][\w&.'’-]*(?: [A-Z&][\w&.'’-]*){0,3})/.exec(`${row.subject} ${row.snippet}`);
   if (said?.[1] && !/^(the|our|this|your|a|an)$/i.test(said[1])) return said[1].replace(/[.,!]+$/, "");
   const name = row.fromName.replace(/\b(recruiting|recruitment|careers?|talent( acquisition)?|team|hiring|hr|jobs|people|no-?reply|notifications?|via \w+|at \w+)\b/gi, " ").replace(/[|·:-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -162,8 +165,11 @@ export function learnedNotJob(row: Pick<MailRow, "fromEmail" | "subject" | "snip
 function aboutAJob(row: MailRow, words: string, matched: boolean) {
   const host = hostOf(row.fromEmail);
   const strong = STRONG.test(words);
+  // School mail (clubs, classes, the career center's digests) isn't an answer to an application, unless it's from
+  // a job in the tracker; someone the student emailed is let through before this.
+  if (/\.edu$/.test(host) && !matched) return false;
   if (NOISE.test(words) && !strong) return false;
-  if (JOB_BOARD.test(host) && !strong && !/\b(messaged you|sent you a message|new message from|interview)\b/.test(words)) return false;
+  if ((JOB_BOARD.test(host) || /(^|\.)(joinhandshake|handshake)\.com$/.test(host)) && !strong && !/\b(messaged you|sent you (a|\d+|two|three) (new )?messages?|new messages? from|unread messages?|interview)\b/.test(words)) return false;
   if (strong || ATS.test(host)) return true;
   const sender = plain(`${row.fromName} ${row.fromEmail.split("@")[0] ?? ""}`);
   if (RECRUITER.test(sender)) return true;
@@ -206,8 +212,6 @@ export function sortInboxCounted(rows: MailRow[], jobs: ScanJob[], learned: NotJ
       : FOLLOW_UP.test(words) && !confirmation ? "followup"
       : null;
     if (!kind) continue;
-    // A no or a closed job at a company that isn't in Unnepo: there's nothing to change, so nothing to do.
-    if (!job && (kind === "rejected" || kind === "withdrawn")) continue;
     // Already true in the tracker: nothing to do.
     const stage = job?.stage ?? "";
     if (kind === "reply" && person && person.contact.outreachStatus === "replied") continue;
@@ -236,18 +240,19 @@ export function sortInboxCounted(rows: MailRow[], jobs: ScanJob[], learned: NotJ
 }
 
 /**
- * The Gmail searches a scan runs, in the inbox: emails about jobs or with a next step or follow-up from the last 60
- * days (promotions and social left out), and anything from the people the student emailed. No "in:chats": with
- * Google Chat on, Gmail opens a search that names chats on its Conversations tab, which shows no emails.
+ * The Gmail searches a scan runs, in the inbox from the last 60 days. Each is narrow on purpose: Gmail shows 50 at
+ * a time, and one broad search fills them with campus digests, receipts and sign-in codes, so the job emails
+ * further back are never read. So: job words in the subject, emails from hiring systems, phrases only an answer to
+ * an application uses, and anything from the people the student emailed. No "in:chats": with Google Chat on, Gmail
+ * opens a search that names chats on its Conversations tab, which shows no emails.
  */
 export function gmailSearches(contactEmails: string[]) {
-  const words = [
-    'subject:(application OR applying OR applied OR interview OR candidacy OR "next steps" OR "next step" OR offer OR "follow up" OR "following up" OR "checking in" OR assessment OR availability OR withdrawn OR position OR role)',
-    '"next steps"', '"next step"', '"follow up"', '"following up"', '"checking in"', '"action required"',
-    '"your application"', '"not moving forward"', '"other candidates"', '"phone screen"', '"your availability"', '"schedule a call"', '"schedule a time"',
-    '"regret to inform"', '"position has been filled"', '"no longer accepting"', '"withdrawn"', '"coding challenge"', '"online assessment"', "hirevue", "codesignal", "hackerrank",
-  ];
-  const searches = [`in:inbox newer_than:60d -category:promotions -category:social {${words.join(" ")}}`];
+  const recent = "in:inbox newer_than:60d";
+  const noAds = "-category:promotions -category:social";
+  const subjects = 'subject:(application OR applying OR applied OR interview OR interviewing OR candidacy OR "next steps" OR offer OR "follow up" OR "following up" OR "checking in" OR assessment OR availability OR withdrawn OR "your interest" OR recruiter OR "sorry to see you go")';
+  const systems = "from:(greenhouse.io OR greenhouse-mail.io OR lever.co OR ashbyhq.com OR myworkday.com OR workday.com OR icims.com OR smartrecruiters.com OR workablemail.com OR workable.com OR jobvite.com OR bamboohr.com OR hirevue.com OR codesignal.com OR hackerrank.com OR codility.com OR joinhandshake.com OR successfactors.com OR taleo.net OR rippling.com OR recruitee.com OR teamtailor.com OR breezy.hr OR jazzhr.com OR applytojob.com OR paylocity.com OR ultipro.com OR oraclecloud.com OR gem.com OR goodtime.io)";
+  const phrases = '("your application" OR "other candidates" OR "regret to inform" OR "not moving forward" OR "move forward with" OR "phone screen" OR "your availability" OR "invite you to interview" OR "schedule an interview" OR "schedule a call" OR "coding challenge" OR "online assessment" OR "offer letter" OR "position has been filled" OR "no longer accepting" OR "sorry to see you go" OR "sent you a message")';
+  const searches = [`${recent} ${noAds} ${subjects}`, `${recent} ${systems}`, `${recent} ${noAds} ${phrases}`];
   const emails = [...new Set(contactEmails.map((email) => email.toLowerCase()).filter((email) => /^[^\s@()"]+@[^\s@()"]+\.[a-z]{2,}$/.test(email)))].slice(0, 40);
   if (emails.length) searches.push(`in:inbox newer_than:120d from:(${emails.join(" OR ")})`);
   return searches;

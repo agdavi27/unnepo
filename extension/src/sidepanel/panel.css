@@ -1026,6 +1026,8 @@ button.detected-title:hover { text-decoration: underline; text-underline-offset:
 .fu-lead { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
 .fu-first { width: 100%; }
 .fu-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.fu-head-actions { display: flex; gap: 12px; }
+.fu-more { align-self: center; margin-top: 2px; }
 .fu-bar-right { display: flex; align-items: center; gap: 12px; }
 .fu-status { font-size: 12px; color: var(--muted); }
 .fu-scan { height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--control); background: transparent; color: var(--fg); font: 500 12px Geist, sans-serif; cursor: pointer; }

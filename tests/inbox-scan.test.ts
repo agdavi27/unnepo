@@ -92,15 +92,19 @@ describe("Scan my email", () => {
   });
 
   it("searches Gmail for job emails and replies", () => {
-    const [words, replies] = gmailSearches(["A@x.com", "a@x.com", "bad email"]);
+    const [words, systems, phrases, replies] = gmailSearches(["A@x.com", "a@x.com", "bad email"]);
     expect(words).toContain("newer_than:60d");
+    expect(systems).toContain("greenhouse.io");
+    expect(phrases).toContain('"your application"');
     // The inbox, and never "in:chats": that sends Gmail to its Conversations tab, which shows no emails.
     expect(words.startsWith("in:inbox ")).toBe(true);
     expect(words).toContain('"follow up"');
+    // Narrow searches, not one broad one: Gmail shows 50 at a time, and a broad one fills them with digests.
+    expect(words).not.toContain(" role");
     expect(words).toContain("-category:promotions");
     expect(words).not.toMatch(/in:chats/);
     expect(replies).toBe("in:inbox newer_than:120d from:(a@x.com)");
-    expect(gmailSearches([])).toHaveLength(1);
+    expect(gmailSearches([])).toHaveLength(3);
   });
 
   it("leaves out what isn't about a job, even from a tracked company", () => {
@@ -130,7 +134,10 @@ describe("Scan my email", () => {
     const [test] = sortInbox([mail("Stripe", "no-reply@greenhouse.io", "Stripe: next steps", "Please complete the HackerRank coding challenge within 72 hours.")], jobs);
     expect(test?.kind).toBe("assessment");
     expect(test?.urgent).toBe(true);
-    expect(sortInbox([mail("Figma", "no-reply@lever.co", "Your application", "Unfortunately we won't be moving forward.")], jobs)).toHaveLength(0);
+    // A no at a company not in Unnepo still shows: it says the scan saw it, with nothing to change.
+    const [figma] = sortInbox([mail("Figma", "no-reply@lever.co", "Your application", "Unfortunately we won't be moving forward.")], jobs);
+    expect(figma?.kind).toBe("rejected");
+    expect(figma?.applicationId).toBe("");
     // "If you're picked for an interview" in a confirmation isn't an interview.
     expect(sortInbox([mail("Notion", "no-reply@ashbyhq.com", "Thanks for applying", "We received your application. If selected, we'll reach out to schedule an interview.")], jobs)).toHaveLength(0);
   });
@@ -149,5 +156,18 @@ describe("Scan my email", () => {
     // Someone the student emailed: only that exact person, never anything like them.
     const items = sortInbox([mail("Robert Berning", "rberning@aircontrolconcepts.com", "Re: E Commerce Associate", "Thanks for reaching out")], jobs, [notJobFrom(mail("X", "x@y.com", "Re: E Commerce Associate", "Thanks for reaching out"))]);
     expect(items[0]?.kind).toBe("reply");
+  });
+
+  it("reads what a real inbox says", () => {
+    const items = sortInbox([
+      mail("Spectrum Careers", "notifications@talent.icims.com", "Spectrum Careers: Drew, Sorry to See You Go", "If you applied to other jobs at Spectrum and want to view your application status, please click here"),
+      mail("Handshake", "handshake@notifications.joinhandshake.com", "LA Pension Planners and others sent you 2 new messages", "2 unread messages since last Thursday. 2 employers"),
+      mail("Handshake", "handshake@notifications.joinhandshake.com", "New Marketing Intern at Runway Services", "New job match. A new role at Runway Services matches your preferences."),
+      mail("Handshake", "x@mail.joinhandshake.com", "City Year Jobs - Apply Now", "This email was sent on behalf of the college. Dear Seniors"),
+      mail("Workday", "x@otp.workday.com", "Verify your candidate account", "Click this link to confirm your email address and complete setup for your candidate account"),
+      mail("kendallgroup", "kendallgroup@myworkday.com", "Application Received for Marketing Intern", "We are currently processing your application and will be in contact with you in due course."),
+      mail("ColbyNow", "now@school.edu", "Daily news", "Please submit your application (including CV) to the professor by Friday"),
+    ], [job("s", "Sales Intern", "Spectrum")]);
+    expect(items.map((item) => [item.kind, item.company])).toEqual([["withdrawn", "Spectrum"], ["followup", "LA Pension Planners"]]);
   });
 });
