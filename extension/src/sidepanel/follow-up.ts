@@ -90,6 +90,9 @@ const NEXT_STEP = new Set(["reply", "offer", "interview", "assessment", "followu
 const showing = (item: InboxItem) => !(inbox.ignored[item.key] >= item.at)
   && !learnedNotJob({ fromEmail: item.fromEmail ?? "", subject: item.subject, snippet: item.snippet }, inbox.notJob, { contact: Boolean(item.contactId) });
 // Scans saved before this version can hold "thanks for applying" kinds that aren't shown anymore.
+/** Emails from the last scan the student cleared with × or Clear all: "Show cleared" brings them back. */
+const cleared = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind] && inbox.ignored[item.key] >= item.at
+  && !learnedNotJob({ fromEmail: item.fromEmail ?? "", subject: item.subject, snippet: item.snippet }, inbox.notJob, { contact: Boolean(item.contactId) }));
 const emails = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind] && showing(item)).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || b.at - a.at);
 
 type Suggestion = { key: string; title: string; detail: string; button: string; later: string };
@@ -209,8 +212,10 @@ export function followView() {
   const error = inbox.error ? `<p class="fu-error" role="alert">${escape(inbox.error)}</p>` : "";
   const progress = inbox.busy ? `<div class="bar scan-bar" role="progressbar" aria-label="Scanning your email"><div></div></div>` : "";
 
+  const hidden = scan && !inbox.busy ? cleared().length : 0;
+  const restore = hidden ? `<button type="button" class="fu-link" data-inbox-restore title="Bring back the emails you cleared">Show ${hidden} cleared</button>` : "";
   const top = scan
-    ? `<div class="fu-bar"><span class="fu-status">${inbox.busy ? "Reading your Gmail…" : `Checked ${ago(scan.at)}`}</span>${button}</div>${progress}${error}`
+    ? `<div class="fu-bar"><span class="fu-status">${inbox.busy ? "Reading your Gmail…" : `Checked ${ago(scan.at)}`}</span><span class="fu-bar-right">${restore}${button}</span></div>${progress}${error}`
     : `<section class="fu-start" aria-label="Scan my email">
         <p class="fu-lead">Find replies and next steps in your Gmail.</p>
         ${button}${progress}${error}${how()}
@@ -222,7 +227,7 @@ export function followView() {
   const inboxList = scan ? `${undo}
     <section class="fu-section" aria-label="Inbox">
       <div class="fu-head"><span>Inbox${items.length ? ` <b>${items.length}</b>` : ""}</span>${items.length > 1 ? `<button type="button" class="fu-link" data-inbox-ignore-all>Clear all</button>` : ""}</div>
-      ${items.length ? `<ul class="fu-list">${items.map(emailRow).join("")}</ul>` : `<p class="fu-empty">Nothing waiting on you.</p>`}
+      ${items.length ? `<ul class="fu-list">${items.map(emailRow).join("")}</ul>` : `<p class="fu-empty">${hidden ? `Nothing new. You cleared ${hidden} ${hidden === 1 ? "email" : "emails"}: <button type="button" class="fu-link" data-inbox-restore>show ${hidden === 1 ? "it" : "them"}</button>` : "Nothing waiting on you."}</p>`}
     </section>` : "";
 
   const followList = `
@@ -269,9 +274,14 @@ export function wireFollow(root: HTMLElement, hooks: { redraw: () => void; addJo
     redraw();
   });
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-ignore]").forEach((button) => button.addEventListener("click", () => void ignore([button.dataset.inboxIgnore!])));
+  root.querySelectorAll<HTMLButtonElement>("[data-inbox-restore]").forEach((button) => button.addEventListener("click", async () => {
+    for (const item of cleared()) delete inbox.ignored[item.key];
+    await chrome.storage.local.set({ inboxIgnored: inbox.ignored });
+    redraw();
+  }));
   root.querySelector<HTMLButtonElement>("[data-inbox-ignore-all]")?.addEventListener("click", () => {
     const items = emails();
-    if (confirm(`Clear all ${items.length}? They come back only if a newer email arrives.`)) void ignore(items.map((item) => item.key));
+    if (confirm(`Clear all ${items.length}? You can bring them back with Show cleared.`)) void ignore(items.map((item) => item.key));
   });
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-add]").forEach((button) => button.addEventListener("click", () => {
     const item = inbox.scan?.items.find((entry) => entry.key === button.dataset.inboxAdd);
