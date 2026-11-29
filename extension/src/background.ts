@@ -12,7 +12,7 @@ import { composeLink, type Mailer } from "@/lib/apply/compose-link";
 import { emailsInText } from "@/lib/apply/email-format";
 import { putResumeInDraft } from "./shared/mail-attach";
 import { readGmailResults } from "./shared/gmail-read";
-import { gmailSearches, sortInbox, type InboxScan, type MailRow } from "@/lib/apply/inbox-scan";
+import { gmailSearches, sortInboxCounted, type InboxScan, type MailRow, type NotJob } from "@/lib/apply/inbox-scan";
 import { stageOf } from "@/lib/apply/stats";
 
 /**
@@ -1769,9 +1769,12 @@ function scanInbox(): Promise<InboxScan> {
       }
       if (signin) break;
     }
+    // What the student marked "Not a job": those emails and ones like them stay out.
+    const learned = ((await chrome.storage.local.get("inboxNotJob")).inboxNotJob as NotJob[] | undefined) ?? [];
+    const sorted = sortInboxCounted(rows, jobs, learned);
     const scan: InboxScan = signin && !rows.length
       ? { at: Date.now(), looked: 0, items: [], error: "Sign in to Gmail in Chrome, then scan again." }
-      : { at: Date.now(), looked: rows.length, items: sortInbox(rows, jobs) };
+      : { at: Date.now(), looked: rows.length, items: sorted.items, skipped: sorted.skipped };
     if (!scan.error) await chrome.storage.local.set({ inboxScan: scan });
     void updateBadge();
     return scan;

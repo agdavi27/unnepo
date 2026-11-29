@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companyFromEmail, domainName, gmailSearches, jobFor, sortInbox, type MailRow, type ScanJob } from "@/lib/apply/inbox-scan";
+import { companyFromEmail, domainName, gmailSearches, jobFor, learnedNotJob, notJobFrom, sortInbox, sortInboxCounted, type MailRow, type ScanJob } from "@/lib/apply/inbox-scan";
 
 const job = (id: string, title: string, company: string, extra: Partial<ScanJob> = {}): ScanJob => ({ id, title, company, stage: "submitted", createdAt: "2026-11-01T12:00:00Z", contacts: [], ...extra });
 let n = 0;
@@ -101,5 +101,53 @@ describe("Scan my email", () => {
     expect(words).not.toMatch(/in:chats/);
     expect(replies).toBe("in:inbox newer_than:120d from:(a@x.com)");
     expect(gmailSearches([])).toHaveLength(1);
+  });
+
+  it("leaves out what isn't about a job, even from a tracked company", () => {
+    const noise = sortInbox([
+      mail("Stripe", "billing@stripe.com", "Your receipt from Stripe", "Please review your invoice"),
+      mail("LinkedIn", "jobalerts-noreply@linkedin.com", "30+ new jobs for you", "Software Engineer Intern at Stripe and more. Apply now"),
+      mail("Indeed", "alert@indeed.com", "Stripe is hiring", "Apply now to Software Engineer roles"),
+      mail("Google", "no-reply@accounts.google.com", "Security alert", "New sign in on your account. Please review"),
+      mail("Stripe", "news@stripe.com", "Checking in", "Let us know how you like Stripe Billing"),
+      mail("Amazon", "orders@amazon.com", "Your order has shipped", "Unfortunately one item is delayed"),
+    ], jobs);
+    expect(noise).toHaveLength(0);
+    // A recruiter at a tracked company counts without the word "application".
+    const [nudge] = sortInbox([mail("Jane Doe, Stripe Recruiting", "jane@stripe.com", "Quick question", "Are you free to chat this week?")], jobs);
+    expect(nudge?.kind).toBe("followup");
+    // A real message on a job board does.
+    const [msg] = sortInbox([mail("Handshake", "notifications@joinhandshake.com", "Ramp Talent sent you a message", "Hi! Would love to chat about the Analyst role")], [job("r", "Analyst", "Ramp")]);
+    expect(msg?.kind).toBe("followup");
+  });
+
+  it("tells a closed job and an assessment apart, and skips a no at a company not in Unnepo", () => {
+    const [closed] = sortInbox([mail("Stripe", "no-reply@greenhouse.io", "Update on your application", "The Software Engineer Intern position has been filled.")], jobs);
+    expect(closed?.kind).toBe("withdrawn");
+    expect(closed?.applicationId).toBe("b");
+    const [withdrew] = sortInbox([mail("Stripe", "no-reply@greenhouse.io", "Your application has been withdrawn", "")], jobs);
+    expect(withdrew?.kind).toBe("withdrawn");
+    const [test] = sortInbox([mail("Stripe", "no-reply@greenhouse.io", "Stripe: next steps", "Please complete the HackerRank coding challenge within 72 hours.")], jobs);
+    expect(test?.kind).toBe("assessment");
+    expect(test?.urgent).toBe(true);
+    expect(sortInbox([mail("Figma", "no-reply@lever.co", "Your application", "Unfortunately we won't be moving forward.")], jobs)).toHaveLength(0);
+    // "If you're picked for an interview" in a confirmation isn't an interview.
+    expect(sortInbox([mail("Notion", "no-reply@ashbyhq.com", "Thanks for applying", "We received your application. If selected, we'll reach out to schedule an interview.")], jobs)).toHaveLength(0);
+  });
+
+  it("learns from Not a job", () => {
+    const club = mail("Mentor Network", "team@mentornet.org", "Mentoring program: next steps", "Please complete your mentee profile to join the internship mentoring program");
+    expect(sortInbox([club], jobs)).toHaveLength(1);
+    const learned = [notJobFrom(club)];
+    // The same sender, the same subject next week, and one that says most of the same things.
+    expect(sortInboxCounted([club], jobs, learned)).toEqual({ items: [], skipped: 1 });
+    expect(learnedNotJob(mail("Mentors", "hello@other.org", "Re: Mentoring program: next steps 2", ""), learned)).toBe(true);
+    expect(learnedNotJob(mail("Other", "x@another.org", "Your mentee profile", "Please complete the mentee profile for the internship mentoring program"), learned)).toBe(true);
+    // A hiring system's no-reply isn't blocked as a sender: only that kind of email is.
+    const ats = notJobFrom(mail("Stripe", "no-reply@greenhouse.io", "Stripe newsletter for candidates", "Our events this month"));
+    expect(learnedNotJob(mail("Stripe", "no-reply@greenhouse.io", "Interview invitation", "Pick a time for your interview"), [ats])).toBe(false);
+    // Someone the student emailed: only that exact person, never anything like them.
+    const items = sortInbox([mail("Robert Berning", "rberning@aircontrolconcepts.com", "Re: E Commerce Associate", "Thanks for reaching out")], jobs, [notJobFrom(mail("X", "x@y.com", "Re: E Commerce Associate", "Thanks for reaching out"))]);
+    expect(items[0]?.kind).toBe("reply");
   });
 });
