@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRef } from "react";
+import { FounderBusinessCard } from "@/components/marketing/founder-business-card";
 
 const SERIF = "font-[family-name:Georgia,'Times_New_Roman',serif]";
 
@@ -40,8 +41,11 @@ export function FounderLink() {
   return (
     <>
       <button type="button" onClick={() => dialog.current?.showModal()} className="py-3 text-[#9A9AA3] hover:text-white">About the founder</button>
-      <dialog ref={dialog} aria-label="About the founder" className="m-auto max-h-[calc(100vh-32px)] w-[min(640px,calc(100vw-32px))] overflow-auto rounded-xl bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-[10px]" onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}>
-        <FounderCard onClose={() => dialog.current?.close()} />
+      <dialog ref={dialog} aria-label="About the founder" className="m-auto max-h-[calc(100vh-32px)] w-[min(660px,calc(100vw-32px))] overflow-visible bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-[10px]" onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}>
+        <div className="flex flex-col items-end gap-3 px-1 py-2">
+          <button type="button" aria-label="Close" onClick={() => dialog.current?.close()} className="flex h-10 w-10 items-center justify-center rounded-full bg-[#111114] text-2xl leading-none text-[#F7F7F8] hover:bg-[#1F1F24]">×</button>
+          <FounderBusinessCard />
+        </div>
       </dialog>
     </>
   );
