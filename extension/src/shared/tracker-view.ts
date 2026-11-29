@@ -1089,6 +1089,12 @@ export function followUpView() {
 
 /** How many applied jobs have nobody emailed yet, for the tab's count. */
 export const firstEmailCount = () => visibleJobs().filter(needsFirstEmail).length;
+/** The Jobs tab's count: only jobs at the follow-up stage (a follow-up due, or marked Follow up) or interviewing. */
+export const jobsBadgeCount = () => visibleJobs().filter((job) => {
+  const progress = progressOf(job);
+  if (progress.ended) return false;
+  return progress.due || progress.done === 5 || stageOf(job as never) === "follow_up";
+}).length;
 
 export function wireBubbles(root: HTMLElement) {
   root.querySelectorAll<HTMLButtonElement>("[data-bubble-open]").forEach((button) => button.addEventListener("click", () => host.openJob(button.dataset.bubbleOpen!)));

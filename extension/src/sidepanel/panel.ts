@@ -4,7 +4,7 @@ import { notCompanyName } from "@/lib/apply/company-name";
 import { heroSpiderSvg, miniSpiderSvg, typingSpiderSvg } from "../shared/hero-spider";
 import { PASSWORD_RULES, unmetRules } from "../shared/password";
 import { AUTOFILL_ENABLED, type Detected, type Issue, type JobDetails, type Mailer, type PanelState } from "../shared/types";
-import { resetDetectedPager, detectedMenu, firstEmailCount, ensureTracker, jobById, jobPage, loadTracker, refreshDetected, setHost, store, todayList, verifiedPage, wireBubbles, wireDetected, wireJobPage, wireJobRows, wireReminders } from "../shared/tracker-view";
+import { resetDetectedPager, detectedMenu, firstEmailCount, jobsBadgeCount, ensureTracker, jobById, jobPage, loadTracker, refreshDetected, setHost, store, todayList, verifiedPage, wireBubbles, wireDetected, wireJobPage, wireJobRows, wireReminders } from "../shared/tracker-view";
 import { guessedPage, wireGuessedPage } from "../shared/guessed";
 import { jobsList, showJobs, weekView, wireJobsList, wireWeek } from "../shared/week";
 import { followCount, followView, wireFollow } from "./follow-up";
@@ -2003,6 +2003,8 @@ function moveSpider(state: PanelState, shown: boolean, wasAt: Spot | null) {
   const ended = !shown && same && !running && lastFill!.shown;
   lastFill = { tab: state.tab?.id, running, shown };
   const { classList } = document.body;
+  // Make spider dance has him out in the middle: the corner one stays hidden until he climbs back.
+  if (classList.contains("spider-dancing")) return;
   const at = laptopRect();
   if (started && at && !stillMotion) {
     classList.add("spider-away", "spider-landing");
@@ -2086,9 +2088,8 @@ function draw(state: PanelState): boolean {
   const tabNow = view === "job" || view === "linkedin" || view === "verified" ? jobFrom : view === "feedback" ? "settings" : view;
   // Me: friend requests.
   const badge = (element: HTMLElement, count: number) => { element.textContent = count ? String(count) : ""; element.hidden = !count; };
-  // Jobs counts jobs with nobody emailed yet, plus caught jobs asking "Did you apply?".
-  const asking = (store.detected ?? []).filter((item) => item.state === "ask").length;
-  badge(jobsBadge, state.connected ? firstEmailCount() + asking : 0);
+  // Jobs counts only jobs at the follow-up or interview stage.
+  badge(jobsBadge, state.connected ? jobsBadgeCount() : 0);
   // Home counts friend requests waiting (friends live on Home).
   badge(homeBadge, state.connected ? friendRequests() : 0);
   badge(followBadge, state.connected ? followCount() : 0);
