@@ -40,7 +40,7 @@ type Theme = "light" | "dark";
 const THEME_KEY = "unnepo-theme";
 const noSubscribe = () => () => undefined;
 const readStoredTheme = (): Theme => {
-  try { return localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark"; } catch { return "dark"; }
+  try { return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"; } catch { return "light"; }
 };
 
 // The tracker, reminders, people and follow-ups live in the Chrome extension. The site keeps the profile and the
@@ -91,7 +91,7 @@ export function AppHome({ start = "jobs", guides = [] }: { start?: View; guides?
   // opens in it before the account loads).
   const [chosen, setChosen] = useState<Theme | null>(null);
   const [themeNote, setThemeNote] = useState("");
-  const storedTheme = useSyncExternalStore(noSubscribe, readStoredTheme, () => "dark" as Theme);
+  const storedTheme = useSyncExternalStore(noSubscribe, readStoredTheme, () => "light" as Theme);
   const theme: Theme = chosen ?? data?.theme ?? storedTheme;
   useEffect(() => {
     try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }

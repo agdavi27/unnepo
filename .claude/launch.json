@@ -28,6 +28,15 @@
         "start"
       ],
       "port": 43123
+    },
+    {
+      "name": "store-shots",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/store-shots/serve.mjs",
+        "43190"
+      ],
+      "port": 43190
     }
   ]
 }

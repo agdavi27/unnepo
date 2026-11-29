@@ -442,6 +442,6 @@ export async function workspaceState(userId: string) {
     resume: resume ? { id: resume.id, fileName: resume.fileName, byteSize: resume.byteSize } : null,
     integrations: { apollo: integrations.apollo, anthropic: integrations.anthropic, stripeBilling: integrations.stripeBilling },
     // Light or dark, the same here and in the extension's panel.
-    theme: stored?.theme ?? "dark",
+    theme: stored?.theme ?? "light",
   };
 }

@@ -22,9 +22,9 @@ function apply(next: Theme) {
 
 /** Puts the saved theme on the page now, and follows it when it changes anywhere (another panel, the account). */
 export function startTheme() {
-  void chrome.storage.local.get("theme").then((stored) => apply(stored.theme === "light" ? "light" : "dark"));
+  void chrome.storage.local.get("theme").then((stored) => apply(stored.theme === "dark" ? "dark" : "light"));
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.theme) apply(changes.theme.newValue === "light" ? "light" : "dark");
+    if (area === "local" && changes.theme) apply(changes.theme.newValue === "dark" ? "dark" : "light");
   });
 }
 

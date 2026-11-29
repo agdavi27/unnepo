@@ -120,7 +120,7 @@ export async function extensionMe(userId: string) {
     // The spider the student wears from the Stats page, for the panel and the crawling spiders.
     spider: { skin: wornSkin(stored?.spiderSkin, applied.length), school: state.profile.education?.[0]?.school ?? "" },
     // Light or dark, the same here and on unnepo.com/home.
-    theme: stored?.theme ?? "dark",
+    theme: stored?.theme ?? "light",
   };
 }
 

@@ -501,7 +501,7 @@ async function extensionRoute(request: Request, action: string | undefined, sub:
   if (action === "profile" && method === "GET") return json(await extensionProfile(user.id));
   if (action === "theme" && method === "POST") {
     const { profile } = await saveApplicationProfile(user.id, { theme: (await request.json())?.theme });
-    return json({ ok: true, theme: profile.theme ?? "dark" });
+    return json({ ok: true, theme: profile.theme ?? "light" });
   }
   if (action === "resume" && method === "POST") {
     if (!rateLimit(`extension-resume:${user.id}`, 20, 60 * 60 * 1000)) throw new ServiceError("That's a lot of uploads in an hour. Try again later.", "rate_limited", 429);

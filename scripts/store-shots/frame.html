@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store shot</title>
+<style>
+  @font-face { font-family: Geist; src: url(/extension/fonts/geist.woff2) format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Geist Mono"; src: url(/extension/fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 800px; overflow: hidden; background: #070708; }
+  body { position: relative; font-family: Geist, sans-serif; color: #F7F7F8; -webkit-font-smoothing: antialiased; }
+  /* The faint grid on the left, fading out, and a blue glow low down. */
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 40px 40px; -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 45%); mask-image: linear-gradient(90deg, #000 0%, transparent 45%); }
+  .glow { position: absolute; inset: 0; background: radial-gradient(60% 55% at 8% 105%, rgba(61, 139, 255, .10), transparent 70%), radial-gradient(45% 60% at 100% 75%, rgba(61, 139, 255, .07), transparent 70%); }
+  .copy { position: absolute; left: 88px; top: 0; bottom: 0; width: 600px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+  .logo span { color: #3D8BFF; }
+  .eyebrow { margin-top: 24px; font: 500 15px "Geist Mono", monospace; letter-spacing: 2.4px; text-transform: uppercase; color: #3D8BFF; }
+  h1 { margin-top: 22px; font-size: 64px; line-height: 1.0; font-weight: 800; letter-spacing: -2.6px; }
+  p { margin-top: 26px; font-size: 22px; line-height: 1.45; color: #B4B4BC; max-width: 500px; }
+  /* The side panel, light: tall and narrow like Chrome's side panel, drawn at 400 px wide and scaled down. */
+  .device { position: absolute; left: 812px; top: 18px; width: 358px; height: 764px; padding: 6px; border-radius: 16px; background: #141418; border: 1px solid #2A2A31; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9), 0 0 0 6px rgba(61, 139, 255, .04); }
+  .screen { width: 344px; height: 750px; border-radius: 10px; overflow: hidden; background: #F5F5F7; }
+  .screen iframe { width: 440px; height: 962px; border: 0; display: block; transform: scale(.78); transform-origin: 0 0; }
+  /* Autofill: a browser window on a job application, with Unnepo's outlines, Attach chips and Fill bar on the page. */
+  body.window .copy { width: 440px; }
+  body.window h1 { font-size: 54px; letter-spacing: -2.2px; }
+  body.window p { font-size: 20px; max-width: 420px; }
+  .browser[hidden] { display: none; }
+  .browser { position: absolute; left: 556px; top: 40px; width: 700px; height: 720px; border-radius: 12px; overflow: hidden; background: #F4F4F4; border: 1px solid #2A2A31; box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9); display: flex; flex-direction: column; font: 13px/1.35 system-ui, -apple-system, sans-serif; color: #2B2B2B; }
+  .chrome { height: 40px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 14px; background: #E8E8ED; border-bottom: 1px solid #D7D7DE; }
+  .dots { display: flex; gap: 7px; } .dots i { width: 11px; height: 11px; border-radius: 50%; background: #FF5F57; } .dots i:nth-child(2) { background: #FEBC2E; } .dots i:nth-child(3) { background: #28C840; }
+  .url { flex: 1; height: 26px; border-radius: 13px; background: #fff; display: flex; align-items: center; padding: 0 12px; font-size: 12px; color: #45454E; }
+  .url b { color: #111114; font-weight: 500; }
+  .viewport { position: relative; flex: 1; min-height: 0; padding: 18px 26px 0; overflow: hidden; }
+  .sheet { background: #fff; border: 1px solid #E2E2E2; height: 100%; padding: 22px 26px 0; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 12px; border-bottom: 1px solid #D9D9D9; }
+  .head h3 { font-size: 20px; font-weight: 600; color: #F7880F; }
+  .step { text-align: right; font-weight: 600; font-size: 12px; color: #555; }
+  .step i { display: block; margin-top: 5px; width: 140px; height: 10px; background: linear-gradient(90deg, #F7880F 33%, #E0E0E0 33%); }
+  .upload { margin-top: 14px; display: flex; gap: 18px; align-items: flex-start; padding: 12px 14px; border: 1px solid #EBEBEB; box-shadow: 0 1px 4px rgba(0, 0, 0, .06); }
+  .orange { width: 240px; height: 32px; background: #F7880F; color: #fff; display: grid; place-items: center; font-size: 13px; }
+  .attach { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; background: #262A33; color: #F3F4F6; font-size: 12px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+  .attach::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #8DB8FF; }
+  .check { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+  .check b { width: 13px; height: 13px; border-radius: 3px; background: #2563EB; color: #fff; font-size: 10px; display: grid; place-items: center; }
+  .info { margin-top: 18px; font-size: 17px; font-weight: 600; }
+  .cols { margin-top: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .fld { margin-top: 10px; }
+  .fld label { display: block; font-weight: 600; font-size: 12.5px; margin-bottom: 4px; }
+  .fld label em { font-style: normal; font-weight: 500; color: #888; }
+  .in { height: 30px; border: 1px solid #BDBDBD; background: #fff; }
+  .in.ta { height: 58px; }
+  .fld.can .in { outline: 2px solid #3D8BFF; outline-offset: 2px; }
+  .fld.write .in { outline: 2px solid #8B5CF6; outline-offset: 2px; }
+  /* Unnepo's form bar, as it shows on the page. */
+  .ubar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; padding: 7px 7px 7px 11px; background: #fff; border: 1px solid #E4E4EA; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .16), 0 2px 6px rgba(0, 0, 0, .06); color: #111114; white-space: nowrap; }
+  .ubar img { width: 24px; height: 20px; }
+  .brand { font-weight: 700; font-size: 14px; } .brand span { color: #3D8BFF; }
+  .sep { width: 1px; height: 24px; background: #EFEFF3; }
+  .key { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #45454E; }
+  .key i { width: 10px; height: 10px; border-radius: 3px; border: 2px solid; }
+  .ubtn { height: 30px; padding: 0 11px; border-radius: 9px; font: 600 12.5px system-ui, -apple-system, sans-serif; display: inline-flex; align-items: center; color: #fff; }
+  .ubtn.fill { background: #3D8BFF; } .ubtn.write { background: #8B5CF6; }
+  .icon { width: 24px; text-align: center; color: #6A6A74; font-size: 16px; }
+</style>
+</head>
+<body>
+  <div class="grid"></div><div class="glow"></div>
+  <div class="copy">
+    <div class="logo">unnepo<span>.</span></div>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="body"></p>
+  </div>
+  <div class="device" id="device"><div class="screen"><iframe id="panel" title="Unnepo side panel"></iframe></div></div>
+  <div class="browser" id="browser" hidden>
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url"><b>careers.northwind.example</b>/internships/apply</span></div>
+    <div class="viewport">
+      <div class="sheet">
+        <div class="head"><h3>Internship Opportunities</h3><div class="step">Step 1 of 3<i></i></div></div>
+        <div class="upload">
+          <div><div class="orange">Select Resume to Upload</div><div style="margin-top:6px"><span class="attach">Attach with Unnepo</span></div></div>
+          <div><span class="attach">Attach with Unnepo</span><div class="check"><b>✓</b>Fill out application with my resume</div></div>
+        </div>
+        <div class="info">Information</div>
+        <div class="cols">
+          <div class="fld can"><label>First Name <em>(required)</em></label><div class="in"></div></div>
+          <div class="fld can"><label>Email Address <em>(required)</em></label><div class="in"></div></div>
+          <div class="fld can"><label>Last Name <em>(required)</em></label><div class="in"></div></div>
+          <div class="fld can"><label>Mobile Number</label><div class="in"></div></div>
+          <div class="fld can"><label>Middle Name</label><div class="in"></div></div>
+          <div class="fld can"><label>Home Phone Number</label><div class="in"></div></div>
+          <div class="fld can"><label>Preferred First Name</label><div class="in"></div></div>
+          <div class="fld can"><label>University</label><div class="in"></div></div>
+          <div class="fld can"><label>Major</label><div class="in"></div></div>
+          <div class="fld can"><label>Graduation Date</label><div class="in"></div></div>
+        </div>
+      </div>
+      <div class="ubar">
+        <img src="spider.svg" alt=""><span class="brand">unnepo<span>.</span></span><span class="sep"></span>
+        <span class="key"><i style="border-color:#3D8BFF"></i>18 Unnepo can fill</span><span class="ubtn fill">⚡ Fill with unnepo</span>
+        <span class="icon">–</span><span class="icon">×</span>
+      </div>
+    </div>
+  </div>
+<script>
+  const SHOTS = {
+    home: ["Tracks itself", "Every application,<br>saved for you.", "When a job site says your application went through, Unnepo adds it to your tracker. Watch your week fill in."],
+    game: ["Game mode", "Applying,<br>turned into a game.", "Every application, tailored resume and email earns XP. Beat a new boss every day, keep your streak alive and see how your friends are doing."],
+    answers: ["Autofill", "Apply in a tenth<br>of the time.", "Unnepo outlines every box it can fill on an application. One click puts in your details and your resume. You check it, then press Submit."],
+    people: ["People", "Know who to email<br>at each company.", "See alumni, recruiters and the team you'd join, with verified work emails, and a reminder when it's time to follow up."],
+    tools: ["Tools", "Your job search,<br>in one side panel.", "Cover letters written for the job in front of you, autofill for the basics, and your resume one click away. You always press Submit."],
+  };
+  const params = new URLSearchParams(location.search);
+  const scene = params.get("scene") || "home";
+  const [eyebrow, title, body] = SHOTS[scene];
+  document.getElementById("eyebrow").textContent = eyebrow;
+  document.getElementById("title").innerHTML = title;
+  document.getElementById("body").textContent = body;
+  const panel = document.getElementById("panel");
+  panel.src = `panel.html?scene=${scene}&theme=${params.get("theme") || "light"}`;
+  // Autofill (the "answers" scene) shows a job application in a browser window instead of the side panel.
+  if (scene === "answers") {
+    document.body.classList.add("window");
+    document.getElementById("browser").hidden = false;
+    document.getElementById("device").remove();
+  }
+</script>
+</body>
+</html>
