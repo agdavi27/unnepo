@@ -93,6 +93,8 @@ const showing = (item: InboxItem) => !(inbox.ignored[item.key] >= item.at)
 /** Emails from the last scan the student cleared with × or Clear all: "Show cleared" brings them back. */
 const cleared = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind] && inbox.ignored[item.key] >= item.at
   && !learnedNotJob({ fromEmail: item.fromEmail ?? "", subject: item.subject, snippet: item.snippet }, inbox.notJob, { contact: Boolean(item.contactId) }));
+/** Every email to-do ever cleared (not the suggestions, which are "first:…"). */
+const clearedKeys = () => Object.keys(inbox.ignored).filter((key) => !key.startsWith("first:"));
 const emails = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind] && showing(item)).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || b.at - a.at);
 
 type Suggestion = { key: string; title: string; detail: string; button: string; later: string };
@@ -213,7 +215,9 @@ export function followView() {
   const progress = inbox.busy ? `<div class="bar scan-bar" role="progressbar" aria-label="Scanning your email"><div></div></div>` : "";
 
   const hidden = scan && !inbox.busy ? cleared().length : 0;
-  const restore = hidden ? `<button type="button" class="fu-link" data-inbox-restore title="Bring back the emails you cleared">Show ${hidden} cleared</button>` : "";
+  // Shown whenever anything was ever cleared, even when the last scan found nothing: it brings everything back and scans again.
+  const anyCleared = !inbox.busy && clearedKeys().length > 0;
+  const restore = anyCleared ? `<button type="button" class="fu-link" data-inbox-restore title="Bring back every email you cleared, then scan again">${hidden ? `Show ${hidden} cleared` : "Reset cleared"}</button>` : "";
   const top = scan
     ? `<div class="fu-bar"><span class="fu-status">${inbox.busy ? "Reading your Gmail…" : `Checked ${ago(scan.at)}`}</span><span class="fu-bar-right">${restore}${button}</span></div>${progress}${error}`
     : `<section class="fu-start" aria-label="Scan my email">
@@ -227,7 +231,7 @@ export function followView() {
   const inboxList = scan ? `${undo}
     <section class="fu-section" aria-label="Inbox">
       <div class="fu-head"><span>Inbox${items.length ? ` <b>${items.length}</b>` : ""}</span>${items.length > 1 ? `<button type="button" class="fu-link" data-inbox-ignore-all>Clear all</button>` : ""}</div>
-      ${items.length ? `<ul class="fu-list">${items.map(emailRow).join("")}</ul>` : `<p class="fu-empty">${hidden ? `Nothing new. You cleared ${hidden} ${hidden === 1 ? "email" : "emails"}: <button type="button" class="fu-link" data-inbox-restore>show ${hidden === 1 ? "it" : "them"}</button>` : "Nothing waiting on you."}</p>`}
+      ${items.length ? `<ul class="fu-list">${items.map(emailRow).join("")}</ul>` : `<p class="fu-empty">${hidden ? `Nothing new. You cleared ${hidden} ${hidden === 1 ? "email" : "emails"}: <button type="button" class="fu-link" data-inbox-restore>show ${hidden === 1 ? "it" : "them"}</button>` : anyCleared ? `Nothing waiting on you. Cleared some before? <button type="button" class="fu-link" data-inbox-restore>Reset and scan again</button>` : "Nothing waiting on you."}</p>`}
     </section>` : "";
 
   const followList = `
@@ -262,7 +266,7 @@ export function wireFollow(root: HTMLElement, hooks: { redraw: () => void; addJo
   redraw = hooks.redraw;
   if (!inbox.loaded) return;
   wireLearning(root, hooks);
-  root.querySelector<HTMLButtonElement>("#scan-mail")?.addEventListener("click", async () => {
+  const scan = async () => {
     inbox.busy = true;
     inbox.error = "";
     redraw();
@@ -272,12 +276,13 @@ export function wireFollow(root: HTMLElement, hooks: { redraw: () => void; addJo
     if (result.ok && result.scan) inbox.scan = result.scan;
     else inbox.error = result.error ?? "Couldn't read your email.";
     redraw();
-  });
+  };
+  root.querySelector<HTMLButtonElement>("#scan-mail")?.addEventListener("click", () => void scan());
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-ignore]").forEach((button) => button.addEventListener("click", () => void ignore([button.dataset.inboxIgnore!])));
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-restore]").forEach((button) => button.addEventListener("click", async () => {
-    for (const item of cleared()) delete inbox.ignored[item.key];
+    for (const key of clearedKeys()) delete inbox.ignored[key];
     await chrome.storage.local.set({ inboxIgnored: inbox.ignored });
-    redraw();
+    await scan();
   }));
   root.querySelector<HTMLButtonElement>("[data-inbox-ignore-all]")?.addEventListener("click", () => {
     const items = emails();
