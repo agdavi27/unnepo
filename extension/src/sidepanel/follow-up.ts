@@ -81,7 +81,7 @@ const WORDS: Partial<Record<string, Words>> = {
   assessment: { title: (item) => `Assessment from ${item.company}`, action: "Mark assessment", tone: "accent" },
   followup: { title: (item) => `Next step at ${item.company}`, action: "", tone: "accent" },
   rejected: { title: (item) => `${item.company} passed`, action: "Mark rejected", tone: "muted" },
-  withdrawn: { title: (item) => `${item.company} closed the job`, action: "Remove job", tone: "muted" },
+  withdrawn: { title: (item) => (/withdr|sorry to see you go/i.test(`${item.subject} ${item.snippet}`) ? `You withdrew from ${item.company}` : `${item.company} closed the job`), action: "Remove job", tone: "muted" },
 };
 const ORDER: Record<string, number> = { reply: 0, offer: 1, interview: 2, assessment: 3, followup: 4, rejected: 5, withdrawn: 6 };
 /** The emails that ask the student to do something, where people at the company can help. */
@@ -97,10 +97,21 @@ const cleared = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind
 const clearedKeys = () => Object.keys(inbox.ignored).filter((key) => !key.startsWith("first:"));
 const emails = () => (inbox.scan?.items ?? []).filter((item) => WORDS[item.kind] && showing(item)).sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || b.at - a.at);
 
-type Suggestion = { key: string; title: string; detail: string; button: string; later: string };
+type Suggestion = { key: string; title: string; detail: string; button: string; later: string; /** × removes it: a reminder is marked done, a job's suggestion is cleared. */ remove: string };
+/** How many follow-ups show before "Show all". */
+const FIRST_FEW = 5;
+const followUps = { all: false };
+const DAY_MS = 86_400_000;
+
 /**
- * Five follow-ups to do: the ones that are due first (from the reminders), then jobs applied to where nobody's
- * been emailed yet, the longest waiting first.
+ * The follow-ups to do, most useful first:
+ *  1. reminders that are due (a follow-up to send, an email to confirm);
+ *  2. jobs moving forward (an interview or assessment, from the tracker or the last scan) where nobody's been
+ *     emailed: someone there can help before the next round;
+ *  3. jobs where people are already found but nobody's emailed, so it's one click;
+ *  4. the rest of the jobs nobody's been emailed about, newest first, since a fresh application is the best time;
+ *     ones older than 45 days go last.
+ * Left out: jobs the student hid, cleared here, or that the last scan says passed or closed.
  */
 function suggestions(): Suggestion[] {
   if (!store.tracker) return [];
@@ -110,22 +121,47 @@ function suggestions(): Suggestion[] {
     later: item.kind === "sent"
       ? `<button type="button" class="fu-link" data-remind-mark="${escape(item.key)}">Not yet</button>`
       : `<button type="button" class="fu-link" data-remind-snooze="${escape(item.key)}" title="Hide for 3 days">Later</button>`,
+    remove: `<button type="button" class="fu-x" data-remind-mark="${escape(item.key)}" aria-label="Remove: ${escape(item.title)}" title="Remove">×</button>`,
   }));
-  const days = (at: string) => Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 86_400_000));
+  // What the last scan said about each tracked job.
+  const said = new Map<string, string>();
+  for (const item of inbox.scan?.items ?? []) {
+    const job = item.applicationId || jobOf(item)?.id;
+    if (job && !said.has(job)) said.set(job, item.kind);
+  }
+  const days = (at: string) => Math.max(0, Math.floor((Date.now() - Date.parse(at)) / DAY_MS));
+  const rank = (job: TrackerJob) => {
+    const stage = job.fillReport?.outcome ?? "";
+    const news = said.get(job.id) ?? "";
+    if (["interviewing", "assessment"].includes(stage) || ["interview", "assessment", "followup", "offer"].includes(news)) return 0;
+    if (job.contacts.some((person) => person.email)) return 1;
+    return days(job.submittedAt ?? job.createdAt) > 45 ? 3 : 2;
+  };
   const first = store.tracker.jobs
-    .filter((job) => needsFirstEmail(job) && !isHiddenJob(job) && !inbox.ignored[`first:${job.id}`])
-    .sort((a, b) => Date.parse(a.submittedAt ?? a.createdAt) - Date.parse(b.submittedAt ?? b.createdAt))
-    .map((job): Suggestion => {
+    .filter((job) => needsFirstEmail(job) && !isHiddenJob(job) && !inbox.ignored[`first:${job.id}`] && !["rejected", "withdrawn"].includes(said.get(job.id) ?? ""))
+    .map((job) => ({ job, rank: rank(job) }))
+    .sort((a, b) => a.rank - b.rank || Date.parse(b.job.submittedAt ?? b.job.createdAt) - Date.parse(a.job.submittedAt ?? a.job.createdAt))
+    .map(({ job, rank: why }): Suggestion => {
       const waited = days(job.submittedAt ?? job.createdAt);
+      const company = job.companyMissing ? "this company" : job.company;
+      const found = job.contacts.filter((person) => person.email);
+      const step = job.fillReport?.outcome === "assessment" || said.get(job.id) === "assessment" ? "assessment" : "interview";
+      const title = why === 0 ? `Reach out at ${company} before your ${step}`
+        : found.length ? `Email ${found[0].name.split(" ")[0] || "someone"} at ${company}`
+        : `Email someone at ${company}`;
+      const detail = [
+        job.titleMissing ? "Job title missing" : job.title,
+        waited ? `applied ${waited}d ago` : "applied today",
+        found.length ? `${found.length} ${found.length === 1 ? "person" : "people"} found` : "",
+      ].filter(Boolean).join(" · ");
       return {
-        key: `first:${job.id}`,
-        title: `Email someone at ${job.companyMissing ? "this company" : job.company}`,
-        detail: `${job.titleMissing ? "Job title missing" : job.title} · ${waited ? `applied ${waited}d ago` : "applied today"}`,
-        button: `<button type="button" class="fu-go" data-bubble-open="${job.id}">${job.contacts.length ? "See who" : "Find people"}</button>`,
+        key: `first:${job.id}`, title, detail,
+        button: `<button type="button" class="fu-go" data-bubble-open="${job.id}">${found.length ? "Write email" : job.contacts.length ? "See people" : "Find people"}</button>`,
         later: "",
+        remove: clear(`first:${job.id}`, title),
       };
     });
-  return [...due, ...first].slice(0, 5);
+  return [...due, ...first];
 }
 
 /** How many things the Follow up tab has to do: emails that need a next step, and the follow-ups due. */
@@ -193,7 +229,7 @@ function suggestionRow(idea: Suggestion) {
         ${idea.detail ? `<span class="fu-sub">${escape(idea.detail)}</span>` : ""}
         <div class="fu-actions">${idea.button}${idea.later}</div>
       </div>
-      ${idea.key.startsWith("first:") ? clear(idea.key, idea.title) : ""}
+      ${idea.remove}
     </li>`;
 }
 
@@ -219,7 +255,7 @@ export function followView() {
   const anyCleared = !inbox.busy && clearedKeys().length > 0;
   const restore = anyCleared ? `<button type="button" class="fu-link" data-inbox-restore title="Bring back every email you cleared, then scan again">${hidden ? `Show ${hidden} cleared` : "Reset cleared"}</button>` : "";
   const top = scan
-    ? `<div class="fu-bar"><span class="fu-status">${inbox.busy ? "Reading your Gmail…" : `Checked ${ago(scan.at)}`}</span><span class="fu-bar-right">${restore}${button}</span></div>${progress}${error}`
+    ? `<div class="fu-bar"><span class="fu-status">${inbox.busy ? "Reading your Gmail…" : `Checked ${ago(scan.at)} · read ${scan.looked} ${scan.looked === 1 ? "email" : "emails"}`}</span><span class="fu-bar-right">${restore}${button}</span></div>${progress}${error}`
     : `<section class="fu-start" aria-label="Scan my email">
         <p class="fu-lead">Find replies and next steps in your Gmail.</p>
         ${button}${progress}${error}${how()}
@@ -234,10 +270,17 @@ export function followView() {
       ${items.length ? `<ul class="fu-list">${items.map(emailRow).join("")}</ul>` : `<p class="fu-empty">${hidden ? `Nothing new. You cleared ${hidden} ${hidden === 1 ? "email" : "emails"}: <button type="button" class="fu-link" data-inbox-restore>show ${hidden === 1 ? "it" : "them"}</button>` : anyCleared ? `Nothing waiting on you. Cleared some before? <button type="button" class="fu-link" data-inbox-restore>Reset and scan again</button>` : "Nothing waiting on you."}</p>`}
     </section>` : "";
 
+  const shownIdeas = followUps.all ? ideas : ideas.slice(0, FIRST_FEW);
+  const hiddenIdeas = Object.keys(inbox.ignored).filter((key) => key.startsWith("first:") && jobById(key.slice(6))).length;
+  const followHead = [
+    ideas.length > 1 ? `<button type="button" class="fu-link" data-follow-clear-all>Clear all</button>` : "",
+    hiddenIdeas ? `<button type="button" class="fu-link" data-follow-restore title="Bring back the follow-ups you cleared">Show ${hiddenIdeas} cleared</button>` : "",
+  ].filter(Boolean).join("");
   const followList = `
     <section class="fu-section" aria-label="Follow-ups">
-      <div class="fu-head"><span>Follow-ups${ideas.length ? ` <b>${ideas.length}</b>` : ""}</span></div>
-      ${ideas.length ? `<ul class="fu-list">${ideas.map(suggestionRow).join("")}</ul>` : `<p class="fu-empty">You're caught up.</p>`}
+      <div class="fu-head"><span>Follow-ups${ideas.length ? ` <b>${ideas.length}</b>` : ""}</span><span class="fu-head-actions">${followHead}</span></div>
+      ${ideas.length ? `<ul class="fu-list">${shownIdeas.map(suggestionRow).join("")}</ul>` : `<p class="fu-empty">You're caught up.</p>`}
+      ${ideas.length > FIRST_FEW ? `<button type="button" class="fu-link fu-more" data-follow-more>${followUps.all ? "Show fewer" : `Show all ${ideas.length}`}</button>` : ""}
     </section>`;
 
   const demo = `<p class="demo-note"><span class="demo-badge">Demo</span>It works, but it's still being finished.</p>`;
@@ -279,6 +322,20 @@ export function wireFollow(root: HTMLElement, hooks: { redraw: () => void; addJo
   };
   root.querySelector<HTMLButtonElement>("#scan-mail")?.addEventListener("click", () => void scan());
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-ignore]").forEach((button) => button.addEventListener("click", () => void ignore([button.dataset.inboxIgnore!])));
+  root.querySelector<HTMLButtonElement>("[data-follow-more]")?.addEventListener("click", () => { followUps.all = !followUps.all; redraw(); });
+  root.querySelector<HTMLButtonElement>("[data-follow-restore]")?.addEventListener("click", async () => {
+    for (const key of Object.keys(inbox.ignored)) if (key.startsWith("first:")) delete inbox.ignored[key];
+    await chrome.storage.local.set({ inboxIgnored: inbox.ignored });
+    redraw();
+  });
+  root.querySelector<HTMLButtonElement>("[data-follow-clear-all]")?.addEventListener("click", async () => {
+    const ideas = suggestions();
+    if (!confirm(`Clear all ${ideas.length} follow-ups? Reminders are marked done; you can bring the rest back with Show cleared.`)) return;
+    const jobs = ideas.filter((idea) => idea.key.startsWith("first:")).map((idea) => idea.key);
+    for (const idea of ideas) if (!idea.key.startsWith("first:")) await ask({ type: "reminder-mark", key: idea.key }).catch(() => undefined);
+    await ignore(jobs);
+    await hooks.refresh();
+  });
   root.querySelectorAll<HTMLButtonElement>("[data-inbox-restore]").forEach((button) => button.addEventListener("click", async () => {
     for (const key of clearedKeys()) delete inbox.ignored[key];
     await chrome.storage.local.set({ inboxIgnored: inbox.ignored });
