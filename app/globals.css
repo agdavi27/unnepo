@@ -155,3 +155,10 @@ body { font-family: var(--font-geist-sans), sans-serif; }
 @keyframes hero-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 .hero-drift { animation: hero-drift 6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .hero-drift { animation: none; } }
+
+/* The home page's pitch: a faint dot grid that fades out downward, and a blue marker that sweeps under "one extension." */
+.hero-dots { background-image: radial-gradient(#26262C 1px, transparent 1px); background-size: 20px 20px; mask-image: linear-gradient(#000 30%, transparent 85%); -webkit-mask-image: linear-gradient(#000 30%, transparent 85%); }
+[data-theme="light"] .hero-dots { background-image: radial-gradient(#D6D6DC 1px, transparent 1px); }
+@keyframes hero-mark { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-mark { transform-origin: left; animation: hero-mark 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both; }
+@media (prefers-reduced-motion: reduce) { .hero-mark { animation: none; } }

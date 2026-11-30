@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { DemoAnimation } from "@/components/marketing/demo-animation";
 import { FloatingProof } from "@/components/marketing/floating-proof";
 import { InstallLinkForm } from "@/components/marketing/install-link-form";
@@ -42,14 +41,18 @@ export function Landing({ view = "chrome" }: { view?: InstallView }) {
         <main className="contents">
           {/* The pitch, over faint drifting bits of the demo (out to the screen's edges on a phone). */}
           <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col items-center justify-center gap-6 py-14 text-center max-sm:-mx-[clamp(16px,5vw,72px)] max-sm:px-[clamp(16px,5vw,72px)]">
+            <div aria-hidden className="hero-dots pointer-events-none absolute inset-0 -z-20" />
             <FloatingProof />
-            <h1 className="m-0 max-w-[820px] text-balance text-[clamp(40px,6vw,80px)] font-bold leading-[1.02] tracking-[-0.045em]">Your whole job search, in one extension.</h1>
+            <h1 className="m-0 max-w-[820px] text-balance text-[clamp(40px,6vw,80px)] font-bold leading-[1.02] tracking-[-0.045em]">
+              Your whole job search, in{" "}
+              <span className="relative whitespace-nowrap">
+                <span aria-hidden className="hero-mark absolute inset-x-[-0.04em] bottom-[0.06em] -z-10 h-[0.3em] rounded-[0.06em] bg-[#3D8BFF]" />
+                one extension.
+              </span>
+            </h1>
             <p className="m-0 max-w-[520px] text-pretty text-[clamp(17px,2vw,20px)] leading-normal text-[#B4B4BC]">Fill the form, write the letter, track the job, email the right person. Unnepo does all four from your resume.</p>
             <div className="mt-2 flex w-full justify-center"><InstallButtons view={view} /></div>
-            <p className="m-0 max-w-[440px] text-[13px] leading-relaxed text-[#9A9AA3]">
-              Free for students, no card.{view === "email" && " One email now and one reminder tomorrow."}{" "}
-              <Link href="/plans" className="text-[#F7F7F8] underline underline-offset-4">See plans</Link>
-            </p>
+            <p className="m-0 text-[13px] text-[#9A9AA3]">Free plan available for students.</p>
           </section>
 
           {/* On a phone the demo runs edge to edge (out past the page's side padding); wider screens keep it framed. */}
