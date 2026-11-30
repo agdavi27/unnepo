@@ -7,8 +7,8 @@ export default function ForStudentsPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
         <Logo href="/" />
         <nav className="hidden items-center gap-8 text-sm text-muted md:flex">
-          <Link href="/#how" className="hover:text-white">How it works</Link>
-          <Link href="/#pricing" className="hover:text-white">Pricing</Link>
+          <Link href="/#demo" className="hover:text-white">How it works</Link>
+          <Link href="/plans" className="hover:text-white">Pricing</Link>
           <Link href="/for-students" className="text-white">For Students</Link>
         </nav>
         <Link href="/signup" className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-black">Get started</Link>

@@ -123,7 +123,7 @@ describe("structured profile", () => {
   });
 
   it("offers Free, Pro by the semester (or month) and Outreach Season, with Free counted by the day and Pro's companies by the month", () => {
-    expect(PUBLIC_PLANS.map((plan) => [plan.id, plan.priceLabel, plan.per, plan.altLabel])).toEqual([["free", "$0", null, null], ["pro", "$99", "semester", "or $29.99 a month"], ["outreach", "$199", "season", "4 months, paid once, never renews"]]);
+    expect(PUBLIC_PLANS.map((plan) => [plan.id, plan.priceLabel, plan.per, plan.altLabel])).toEqual([["free", "$0", null, null], ["pro", "$29.99", "month", "or $99 a semester"], ["outreach", "$199", "season", "4 months, paid once, never renews"]]);
     expect(PUBLIC_PLANS.find((plan) => plan.popular)?.id).toBe("pro");
     expect(PUBLIC_PLANS.filter((plan) => plan.giftable).map((plan) => plan.id)).toEqual(["outreach"]);
     expect(PUBLIC_PLANS[0].features).toContain("Unlimited autofill that answers the questions too");

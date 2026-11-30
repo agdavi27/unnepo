@@ -6,7 +6,7 @@ import { useState } from "react";
  * /get on a phone (or a browser that isn't Chrome): one email field that sends the install link to open on a
  * computer. The only script on the page.
  */
-export function InstallLinkForm({ source }: { source?: string }) {
+export function InstallLinkForm({ source, quiet = false }: { source?: string; quiet?: boolean }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -52,7 +52,7 @@ export function InstallLinkForm({ source }: { source?: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex w-full flex-col gap-3">
-      <label htmlFor="install-email" className="text-sm font-medium text-[#B4B4BC]">Your email</label>
+      <label htmlFor="install-email" className={quiet ? "sr-only" : "text-sm font-medium text-[#B4B4BC]"}>Your email</label>
       <input
         id="install-email"
         type="email"
@@ -64,7 +64,7 @@ export function InstallLinkForm({ source }: { source?: string }) {
         maxLength={254}
         value={email}
         onChange={(event) => { setEmail(event.target.value); setProblem(""); }}
-        placeholder="jordan.lee@gmail.com"
+        placeholder="john.p@gmail.com"
         aria-invalid={Boolean(problem)}
         aria-describedby={problem ? "install-email-problem" : undefined}
         className="min-h-[54px] w-full rounded-[10px] border border-[#3A3A42] bg-[#070708] px-4 text-base text-[#F7F7F8] outline-none placeholder:text-[#6B6B74] focus:border-[#3D8BFF]"
@@ -82,7 +82,7 @@ export function InstallLinkForm({ source }: { source?: string }) {
         )}
       </button>
       {problem && <p id="install-email-problem" role="alert" className="m-0 text-sm text-[#FCA5A5]">{problem}</p>}
-      <p className="m-0 text-[13px] leading-normal text-[#9A9AA3]">One email now and one reminder tomorrow. Unsubscribe any time.</p>
+      {!quiet && <p className="m-0 text-[13px] leading-normal text-[#9A9AA3]">One email now and one reminder tomorrow. Unsubscribe any time.</p>}
     </form>
   );
 }
