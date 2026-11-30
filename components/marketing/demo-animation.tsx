@@ -7,19 +7,19 @@ const PIXEL = "font-[family-name:var(--font-pixel)]";
  * player and no script. People who turn off motion get the still, and it loads lazily since on a phone it's below the
  * form. With DEMO_MEDIA.ready false, a still stand-in of the extension finishing a form.
  */
-export function DemoAnimation({ className = "" }: { className?: string }) {
-  if (DEMO_MEDIA.ready) {
+export function DemoAnimation({ className = "", media = DEMO_MEDIA, imgClassName = "border-4 border-[#F7F7F8] shadow-[8px_8px_0_#3D8BFF]" }: { className?: string; media?: typeof DEMO_MEDIA; imgClassName?: string }) {
+  if (media.ready) {
     return (
       <picture className={className}>
-        <source srcSet={DEMO_MEDIA.still} media="(prefers-reduced-motion: reduce)" />
+        <source srcSet={media.still} media="(prefers-reduced-motion: reduce)" />
         <img
-          src={DEMO_MEDIA.webp}
-          width={DEMO_MEDIA.width}
-          height={DEMO_MEDIA.height}
+          src={media.webp}
+          width={media.width}
+          height={media.height}
           loading="lazy"
           decoding="async"
           alt="Unnepo's spider drops onto a job application, fills every field, attaches a resume and portfolio, writes a cover letter, lists people at the company to email and logs the job in a tracker"
-          className="block h-auto w-full border-4 border-[#F7F7F8] bg-[#0C0C0E] shadow-[8px_8px_0_#3D8BFF]"
+          className={`block h-auto w-full bg-[#0C0C0E] ${imgClassName}`}
         />
       </picture>
     );

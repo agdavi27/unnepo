@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { DemoAnimation } from "@/components/marketing/demo-animation";
 import { InstallLinkForm } from "@/components/marketing/install-link-form";
-import { SeeHowItWorks } from "@/components/marketing/see-how";
+import { BackToTop, SeeHowItWorks } from "@/components/marketing/see-how";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
 import { CHROME_STORE_URL, CONTACT_EMAIL } from "@/lib/config";
+import { DEMO_HOME_MEDIA } from "@/lib/install-link";
 import type { InstallView } from "@/lib/install-view";
 
 /** Add to Chrome on a computer that can add the extension; the email-me-the-link form everywhere else. Then See how it works. */
@@ -49,8 +50,10 @@ export function Landing({ view = "chrome" }: { view?: InstallView }) {
             </p>
           </section>
 
-          <section id="demo" aria-label="Demo" className="flex min-h-[100svh] scroll-mt-4 flex-col items-center justify-center py-16">
-            <DemoAnimation className="w-full max-w-[880px]" />
+          {/* On a phone the demo runs edge to edge (out past the page's side padding); wider screens keep it framed. */}
+          <section id="demo" aria-label="Demo" className="flex min-h-[100svh] scroll-mt-4 flex-col items-center justify-center gap-10 py-16 max-sm:-mx-[clamp(16px,5vw,72px)]">
+            <DemoAnimation media={DEMO_HOME_MEDIA} className="w-full max-w-[960px]" imgClassName="sm:border-4 sm:border-[#F7F7F8] sm:shadow-[8px_8px_0_#3D8BFF]" />
+            <BackToTop />
           </section>
         </main>
 

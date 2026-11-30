@@ -31,6 +31,16 @@ export const DEMO_MEDIA = {
   height: 450,
 };
 
+/** The home page's cut of the same demo: cropped to the browser window, steps 1–6 in a band under it (scripts/demo-animation.ts). */
+export const DEMO_HOME_MEDIA = {
+  ready: true,
+  webp: "/get/demo-home.webp",
+  still: "/get/demo-home.jpg",
+  gif: "/get/demo.gif",
+  width: 1038,
+  height: 771,
+};
+
 /** The reminder goes on the first daily run at least this long after they asked (the run is 15:00 UTC, morning in the US). */
 export const REMINDER_AFTER_MS = 10 * 60 * 60 * 1000;
 /** Past this, a reminder the schedule missed isn't sent at all. */
