@@ -55,9 +55,11 @@ export function InstallLinkForm({ source, quiet = false }: { source?: string; qu
   return (
     <form onSubmit={submit} noValidate className="flex w-full flex-col gap-3">
       {quiet ? (
-        <label htmlFor="install-email" className="flex flex-col gap-1 text-center">
-          <span className="text-[15px] font-semibold text-[#F7F7F8]">Get the install link by email</span>
-          <span className="text-[14px] leading-relaxed text-[#9A9AA3]">Unnepo runs in Chrome on your laptop, so we&apos;ll send the link there for you.</span>
+        <label htmlFor="install-email" className="flex flex-col items-center gap-0.5 text-center">
+          <span className="text-[15px] font-semibold text-[#F7F7F8]">
+            Email the install link to yourself
+          </span>
+          <span className="text-[13px] text-[#9A9AA3]">It runs in Chrome on your laptop.</span>
         </label>
       ) : (
         <label htmlFor="install-email" className="text-sm font-medium text-[#B4B4BC]">Your email</label>
