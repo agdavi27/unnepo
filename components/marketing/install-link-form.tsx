@@ -50,6 +50,8 @@ export function InstallLinkForm({ source, quiet = false }: { source?: string; qu
     );
   }
 
+  const showButton = !quiet || email.trim().length > 0 || busy;
+
   return (
     <form onSubmit={submit} noValidate className="flex w-full flex-col gap-3">
       <label htmlFor="install-email" className={quiet ? "sr-only" : "text-sm font-medium text-[#B4B4BC]"}>Your email</label>
@@ -69,18 +71,24 @@ export function InstallLinkForm({ source, quiet = false }: { source?: string; qu
         aria-describedby={problem ? "install-email-problem" : undefined}
         className="min-h-[54px] w-full rounded-[10px] border border-[#3A3A42] bg-[#070708] px-4 text-base text-[#F7F7F8] outline-none placeholder:text-[#6B6B74] focus:border-[#3D8BFF]"
       />
-      <button
-        type="submit"
-        disabled={busy}
-        className="inline-flex min-h-[54px] w-full flex-col items-center justify-center rounded-[10px] bg-[#3D8BFF] px-6 py-2 text-base font-semibold leading-tight text-bg transition-colors hover:bg-[#5A9DFF] disabled:opacity-60"
-      >
-        {busy ? "Sending…" : (
-          <>
-            <span>Email me the install link</span>
-            <span className="text-[13px] font-medium opacity-75">(free, no card)</span>
-          </>
-        )}
-      </button>
+      {/* On the home page the button waits until there's an email to send to, so the form starts as one clean field. */}
+      <div className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-out ${showButton ? "grid-rows-[1fr] opacity-100" : "-mt-3 grid-rows-[0fr] opacity-0"}`} aria-hidden={!showButton}>
+        <div className="min-h-0 overflow-hidden">
+          <button
+            type="submit"
+            disabled={busy}
+            tabIndex={showButton ? undefined : -1}
+            className="inline-flex min-h-[54px] w-full flex-col items-center justify-center rounded-[10px] bg-[#3D8BFF] px-6 py-2 text-base font-semibold leading-tight text-bg transition-colors hover:bg-[#5A9DFF] disabled:opacity-60"
+          >
+            {busy ? "Sending…" : (
+              <>
+                <span>Email me the install link</span>
+                <span className="text-[13px] font-medium opacity-75">(free, no card)</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
       {problem && <p id="install-email-problem" role="alert" className="m-0 text-sm text-[#FCA5A5]">{problem}</p>}
       {!quiet && <p className="m-0 text-[13px] leading-normal text-[#9A9AA3]">One email now and one reminder tomorrow. Unsubscribe any time.</p>}
     </form>
