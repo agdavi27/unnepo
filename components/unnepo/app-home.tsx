@@ -523,7 +523,7 @@ function UpgradePage({ busy, admin, onUpgrade, onPlans }: { busy: boolean; admin
           ))}
         </ul>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <button type="button" disabled={busy} onClick={() => onUpgrade("semester")} className="flex-1 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-50">{admin ? "Switch to Pro (admin, free)" : `Get Pro, ${pro.priceLabel} a semester`}</button>
+          <button type="button" disabled={busy} onClick={() => onUpgrade("semester")} className="flex-1 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-50">{admin ? "Switch to Pro (admin, free)" : "Get Pro, $99 a semester"}</button>
           {!admin && <button type="button" disabled={busy} onClick={() => onUpgrade("monthly")} className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm hover:bg-white/5 disabled:opacity-50">Or $29.99 a month</button>}
         </div>
         <p className="mt-3 text-xs text-faint">Cancel in two clicks. Full refund within {REFUND_DAYS} days, no questions. Recruiting in finance or consulting? <button type="button" onClick={onPlans} className="underline underline-offset-4 hover:text-white">See Outreach Season</button></p>

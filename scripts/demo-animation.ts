@@ -75,11 +75,11 @@ type Field = { label: string; value: string; kind?: "file" | "link"; at: number 
 const FILL_ORDER = [0, 1, 2, 4, 5, 6];
 const RESUME_FIELD = 3;
 const FIELDS: Field[] = [
-  { label: "First name", value: "Jordan", at: 0 },
-  { label: "Last name", value: "Lee", at: 0 },
-  { label: "Email", value: "jordan.lee@school.edu", at: 0 },
-  { label: "Resume", value: "Jordan_Lee_Resume_Stripe.pdf", kind: "file", at: TA.attach },
-  { label: "Portfolio", value: "jordanlee.dev", kind: "link", at: 0 },
+  { label: "First name", value: "John", at: 0 },
+  { label: "Last name", value: "P.", at: 0 },
+  { label: "Email", value: "john.p@school.edu", at: 0 },
+  { label: "Resume", value: "John_P_Resume_Stripe.pdf", kind: "file", at: TA.attach },
+  { label: "Portfolio", value: "johnp.dev", kind: "link", at: 0 },
   { label: "Why do you want to work at Stripe?", value: "I built a payments app for my campus club and…", at: 0 },
   { label: "Are you authorized to work in the US?", value: "Yes", at: 0 },
 ];
@@ -213,8 +213,8 @@ function tailorPanel(t: number) {
   let s = `<g opacity="${fadeIn(t, TA.view)}">` + panelShell("Tailor resume", "Tuned to Stripe · SWE");
   const px = x + 16, py = y + 92, pw = w - 32;
   s += rect(px, py, pw, 150, "#F4F4F6", `rx="6"`);
-  s += text(px + 12, py + 22, "Jordan Lee", { size: 13, weight: 800, fill: "#111" });
-  s += text(px + 12, py + 35, "CS '27 · jordan.lee@school.edu", { size: 9, fill: "#666" });
+  s += text(px + 12, py + 22, "John P.", { size: 13, weight: 800, fill: "#111" });
+  s += text(px + 12, py + 35, "CS '27 · john.p@school.edu", { size: 9, fill: "#666" });
   s += text(px + 12, py + 56, "EXPERIENCE", { size: 8.5, weight: 800, fill: "#1F5BB8" }) + rect(px + 12, py + 60, pw - 24, 1, "#D0D0D6");
   const rewrite = span(t, TA.rewrite, TA.rewrite + 0.55);
   const order = easeInOut(span(t, TA.reorder, TA.reorder + 0.45));

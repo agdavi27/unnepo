@@ -26,7 +26,7 @@ export default function DemoPage() {
       <header className="flex flex-wrap items-center justify-between gap-4 px-6 py-6 sm:px-10">
         <Logo href="/" className="text-xl font-bold tracking-[-0.6px]" />
         <nav aria-label="Main" className="flex gap-6 text-sm">
-          <Link href="/#pricing" className="py-3 text-[#9A9AA3] hover:text-white">Pricing</Link>
+          <Link href="/plans" className="py-3 text-[#9A9AA3] hover:text-white">Pricing</Link>
           <Link href="/login" className="py-3 text-[#9A9AA3] hover:text-white">Log in</Link>
         </nav>
       </header>

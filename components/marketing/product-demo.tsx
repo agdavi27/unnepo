@@ -14,10 +14,10 @@ import { H as SPRITE_H, W as SPRITE_W, spiderRects } from "@/extension/src/share
 type Field = { label: string; value: string; kind: "text" | "file" | "select"; at: number };
 
 const FIELDS: Field[] = [
-  { label: "First name", value: "Jordan", kind: "text", at: 1600 },
-  { label: "Last name", value: "Lee", kind: "text", at: 2100 },
-  { label: "Email", value: "jordan.lee@school.edu", kind: "text", at: 2500 },
-  { label: "Resume / CV", value: "Jordan Lee Resume.pdf", kind: "file", at: 3500 },
+  { label: "First name", value: "John", kind: "text", at: 1600 },
+  { label: "Last name", value: "P.", kind: "text", at: 2100 },
+  { label: "Email", value: "john.p@school.edu", kind: "text", at: 2500 },
+  { label: "Resume / CV", value: "John P Resume.pdf", kind: "file", at: 3500 },
   { label: "Are you authorized to work in the US?", value: "Yes", kind: "select", at: 4100 },
   { label: "Will you need sponsorship?", value: "No", kind: "select", at: 4600 },
   { label: "Why do you want to work here?", value: "I built a line-following robot for my engineering club…", kind: "text", at: 5100 },
@@ -99,7 +99,7 @@ export function ProductDemo({ id }: { id?: string }) {
             <div className="flex min-h-[470px] flex-col items-center justify-center gap-3 px-6 py-10 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#DCFCE7] text-2xl text-[#15803D]">✓</span>
               <p className="m-0 text-xl font-bold">Application submitted</p>
-              <p className="m-0 text-sm text-[#6B6B74]">Thanks for applying to Northwind Robotics, Jordan.</p>
+              <p className="m-0 text-sm text-[#6B6B74]">Thanks for applying to Northwind Robotics, John.</p>
             </div>
           ) : (
             <div className="flex min-h-[470px] flex-col gap-3 px-5 py-5 sm:px-7">
@@ -142,7 +142,7 @@ export function ProductDemo({ id }: { id?: string }) {
         <div className="flex flex-col overflow-hidden rounded-2xl border border-[#1F1F24] bg-[#070708] text-[#F7F7F8]">
           <div className="flex items-center justify-between border-b border-[#17171B] px-4 py-3">
             <span className="text-[17px] font-bold tracking-[-0.5px]">unnepo<span className="text-[#3D8BFF]">.</span></span>
-            <span className="font-mono text-[10px] text-[#8B8B94]">jordan.lee@school.edu</span>
+            <span className="font-mono text-[10px] text-[#8B8B94]">john.p@school.edu</span>
           </div>
           <div className="flex items-end gap-3 px-4 pb-4">
             <div className={`demo-bob demo-spider relative mt-8 h-[45px] w-[60px] flex-none ${talking ? "demo-talking" : ""}`}>

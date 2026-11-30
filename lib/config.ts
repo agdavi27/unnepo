@@ -116,9 +116,9 @@ export const PUBLIC_PLANS = [
   {
     id: "pro" as const,
     name: "Pro",
-    priceLabel: "$99",
-    per: "semester" as string | null,
-    altLabel: "or $29.99 a month" as string | null,
+    priceLabel: "$29.99",
+    per: "month" as string | null,
+    altLabel: "or $99 a semester" as string | null,
     cadence: "Billed every 4 months, or monthly",
     blurb: "Every application tailored, and the right people to email about it",
     cta: "Choose Pro",

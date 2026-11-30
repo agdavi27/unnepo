@@ -56,7 +56,7 @@ export function OnboardingPaywall({ busy, admin, onChoose, onClose }: { busy: bo
               ))}
             </ul>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <button type="button" disabled={busy} onClick={() => onChoose("semester")} className="flex-1 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-50">{admin ? "Switch to Pro (admin, free)" : `Get Pro, ${pro.priceLabel} a semester`}</button>
+              <button type="button" disabled={busy} onClick={() => onChoose("semester")} className="flex-1 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-black hover:bg-zinc-200 disabled:opacity-50">{admin ? "Switch to Pro (admin, free)" : `Get Pro, ${dollars(PLAN_CENTS.pro_semester)} a semester`}</button>
               {!admin && <button type="button" disabled={busy} onClick={() => onChoose("monthly")} className="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm hover:bg-white/5 disabled:opacity-50">Or {dollars(PLAN_CENTS.pro)} a month</button>}
             </div>
           </div>

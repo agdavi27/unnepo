@@ -114,7 +114,7 @@ function VaultPicture() {
         <span className="flex min-w-0 items-center gap-3">
           <span aria-hidden className="flex h-9 w-8 flex-none items-center justify-center rounded-md bg-[#F87171] text-[10px] font-bold text-white">PDF</span>
           <span className="min-w-0">
-            <span className="block truncate text-sm font-medium">Jordan Lee Resume.pdf</span>
+            <span className="block truncate text-sm font-medium">John P Resume.pdf</span>
             <span className="block text-xs text-[#8B8B94]">Attached to every application</span>
           </span>
         </span>
