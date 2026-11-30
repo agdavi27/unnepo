@@ -16,7 +16,7 @@ export function SeeHowItWorks({ target = "demo" }: { target?: string }) {
     >
       <span aria-hidden className="see-how-shine pointer-events-none absolute inset-y-0 left-0 w-2/5 bg-[linear-gradient(100deg,transparent,rgba(61,139,255,0.35),transparent)]" />
       <span className="relative">See how it works</span>
-      <span aria-hidden className="relative -mt-1 flex flex-col leading-none">
+      <span aria-hidden className="relative -mt-[8px] flex flex-col leading-none">
         {[0, 0.2, 0.4].map((delay, i) => (
           <svg key={delay} viewBox="0 0 16 10" className={`see-how-chevron h-2.5 w-4 ${i ? "-mt-1" : ""}`} style={{ animationDelay: `${delay}s` }} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2.5l5 5 5-5" /></svg>
         ))}

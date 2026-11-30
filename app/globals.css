@@ -150,3 +150,8 @@ body { font-family: var(--font-geist-sans), sans-serif; }
 .see-how-shine { animation: see-how-shine 2.8s ease-in-out infinite; }
 .see-how-chevron { animation: see-how-chevron 1.2s infinite; }
 @media (prefers-reduced-motion: reduce) { .see-how-shine { display: none; } .see-how-chevron { animation: none; opacity: 1; } }
+
+/* The home page's floating bits of the demo. */
+@keyframes hero-drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.hero-drift { animation: hero-drift 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-drift { animation: none; } }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DemoAnimation } from "@/components/marketing/demo-animation";
+import { FloatingProof } from "@/components/marketing/floating-proof";
 import { InstallLinkForm } from "@/components/marketing/install-link-form";
 import { BackToTop, SeeHowItWorks } from "@/components/marketing/see-how";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
@@ -39,7 +40,9 @@ export function Landing({ view = "chrome" }: { view?: InstallView }) {
         <SiteHeader />
 
         <main className="contents">
-          <section className="flex min-h-[calc(100svh-72px)] flex-col items-center justify-center gap-6 py-14 text-center">
+          {/* The pitch, over faint drifting bits of the demo (out to the screen's edges on a phone). */}
+          <section className="relative isolate flex min-h-[calc(100svh-72px)] flex-col items-center justify-center gap-6 py-14 text-center max-sm:-mx-[clamp(16px,5vw,72px)] max-sm:px-[clamp(16px,5vw,72px)]">
+            <FloatingProof />
             <h1 className="m-0 max-w-[820px] text-balance text-[clamp(40px,6vw,80px)] font-bold leading-[1.02] tracking-[-0.045em]">Your whole job search, in one extension.</h1>
             <p className="m-0 max-w-[520px] text-pretty text-[clamp(17px,2vw,20px)] leading-normal text-[#B4B4BC]">Fill the form, write the letter, track the job, email the right person. Unnepo does all four from your resume.</p>
             <div className="mt-2 flex w-full justify-center"><InstallButtons view={view} /></div>
