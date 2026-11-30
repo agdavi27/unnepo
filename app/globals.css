@@ -143,3 +143,10 @@ body { font-family: var(--font-geist-sans), sans-serif; }
 .people-float { animation: people-float 3.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .dash-bob, .dash-pulse, .people-float { animation: none; } }
 
+
+/* "See how it works" on the home page: a blue shine sweeps across it and three chevrons fall, like a scroll cue. */
+@keyframes see-how-shine { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(260%); } }
+@keyframes see-how-chevron { 0% { opacity: 0; transform: translateY(-4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(6px); } }
+.see-how-shine { animation: see-how-shine 2.8s ease-in-out infinite; }
+.see-how-chevron { animation: see-how-chevron 1.2s infinite; }
+@media (prefers-reduced-motion: reduce) { .see-how-shine { display: none; } .see-how-chevron { animation: none; opacity: 1; } }
