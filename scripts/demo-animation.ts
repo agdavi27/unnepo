@@ -86,6 +86,32 @@ const FIELDS: Field[] = [
 FILL_ORDER.forEach((field, i) => { FIELDS[field].at = T.fill + i * T.step; });
 const FILL_DONE = T.fill + FILL_ORDER.length * T.step;
 const FIELD_Y = (i: number) => 112 + i * 38;
+/** The home page's cut: cropped to the browser window, with the steps in a band under it, big enough to read on a phone. */
+const HOME = { x: 14, y: 8, w: 692, h: 382, band: 132 };
+const HOME_H = HOME.h + HOME.band;
+
+function homeBand(t: number, shown: number) {
+  if (shown <= 0) return "";
+  const top = HOME.y + HOME.h;
+  const box = 40, gap = 12;
+  const now = CAPTIONS.findIndex(([from, to]) => t >= from && t < to);
+  const done = t >= T.tracker + 0.1 ? CAPTIONS.length : now;
+  let s = `<g opacity="${shown}">`;
+  CAPTIONS.forEach(([, , n], i) => {
+    const x = 32 + i * (box + gap);
+    const fill = i === now ? BLUE : i < done ? "#26262C" : "none";
+    const stroke = i === now ? BLUE : i < done ? "#3A3A42" : LINE;
+    s += rect(x, top + 14, box, box, fill, `rx="8" stroke="${stroke}" stroke-width="2"`);
+    s += text(x + box / 2, top + 14 + 27, n, { size: 20, weight: 800, anchor: "middle", fill: i === now ? "#000" : i < done ? SOFT : MUTED });
+  });
+  if (now >= 0) {
+    const [from, to, , words] = CAPTIONS[now];
+    const k = easeOut(span(t, from, from + 0.25)) * (1 - span(t, to - 0.2, to));
+    s += text(32, top + 108 + (1 - k) * 8, words, { size: 36, weight: 800, opacity: k });
+  }
+  return s + "</g>";
+}
+
 /** Where the small spider hangs: between the form and the panel, beside the field being filled. */
 const SPIDER_X = 412;
 /** The "Attach with unnepo" button inside the resume box, and the menu it opens. */
@@ -426,8 +452,10 @@ function smallSpider(t: number, talk: boolean) {
   return spider(SPIDER_X, at === undefined ? 52 : FIELD_Y(at) + 2, 1.3, at !== undefined && talk, 46);
 }
 
-function frame(t: number) {
-  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` + rect(0, 0, W, H, BG);
+function frame(t: number, home = false) {
+  let s = home
+    ? `<svg xmlns="http://www.w3.org/2000/svg" width="${HOME.w}" height="${HOME_H}" viewBox="${HOME.x} ${HOME.y} ${HOME.w} ${HOME_H}">` + rect(HOME.x, HOME.y, HOME.w, HOME_H, BG)
+    : `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` + rect(0, 0, W, H, BG);
   const windowIn = easeOut(span(t, 0.75, 1.25)) * (1 - span(t, T.end - 0.2, T.end + 0.1));
   const talk = Math.floor(t * 6) % 2 === 0;
   if (windowIn > 0) {
@@ -469,7 +497,7 @@ function frame(t: number) {
       s += cursor(lerp(x0, x1, k), lerp(y0, y1, k));
     }
   }
-  s += caption(t);
+  s += home ? homeBand(t, windowIn) : caption(t);
   return s + "</svg>";
 }
 
@@ -503,10 +531,28 @@ async function main() {
     hd.push(await sharp(Buffer.from(frame(i / FPS)), { density: 72 * HD }).flatten({ background: BG }).png().toBuffer());
   }
   await sharp(hd, { join: { animated: true } }).gif({ loop: 0, delay: delays, colours: 256, effort: 10, dither: 0.4, interFrameMaxError: 0 }).toFile(path.join(OUT, "demo-hd.gif"));
+  // The home page's cut (cropped, steps in a band under it), drawn at 1.5× so it stays sharp edge to edge on a phone.
+  const homeFrames: Buffer[] = [];
+  const homeDelays: number[] = [];
+  let last: Buffer | undefined;
+  for (let i = 0; i < count; i++) {
+    const buf = await sharp(Buffer.from(frame(i / FPS, true)), { density: 72 * HD }).flatten({ background: BG }).png().toBuffer();
+    const raw = await sharp(buf).raw().toBuffer();
+    if (last && last.equals(raw)) { homeDelays[homeDelays.length - 1] += step; continue; }
+    last = raw;
+    homeFrames.push(buf);
+    homeDelays.push(step);
+  }
+  homeDelays[homeDelays.length - 1] += 1400;
+  await sharp(homeFrames, { join: { animated: true } }).webp({ quality: 88, effort: 6, loop: 0, delay: homeDelays }).toFile(path.join(OUT, "demo-home.webp"));
+  await sharp(Buffer.from(frame(FILL_DONE + 0.1, true)), { density: 72 * HD }).flatten({ background: BG }).jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(OUT, "demo-home.jpg"));
   if (process.env.DEMO_FRAMES) {
     const dir = process.env.DEMO_FRAMES;
     mkdirSync(dir, { recursive: true });
-    for (const at of (process.env.DEMO_AT ?? "").split(",").filter(Boolean).map(Number)) await sharp(Buffer.from(frame(at))).png().toFile(path.join(dir, `t${at}.png`));
+    for (const at of (process.env.DEMO_AT ?? "").split(",").filter(Boolean).map(Number)) {
+      await sharp(Buffer.from(frame(at))).png().toFile(path.join(dir, `t${at}.png`));
+      await sharp(Buffer.from(frame(at, true))).png().toFile(path.join(dir, `home-t${at}.png`));
+    }
   }
   console.log(`${unique.length} frames (${count} drawn), poster ${still.width}×${still.height}`);
 }
