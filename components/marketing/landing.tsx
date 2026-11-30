@@ -42,7 +42,6 @@ export function Landing({ view = "chrome" }: { view?: InstallView }) {
           <section className="flex min-h-[calc(100svh-72px)] flex-col items-center justify-center gap-6 py-14 text-center">
             <h1 className="m-0 max-w-[820px] text-balance text-[clamp(40px,6vw,80px)] font-bold leading-[1.02] tracking-[-0.045em]">Your whole job search, in one extension.</h1>
             <p className="m-0 max-w-[520px] text-pretty text-[clamp(17px,2vw,20px)] leading-normal text-[#B4B4BC]">Fill the form, write the letter, track the job, email the right person. Unnepo does all four from your resume.</p>
-            {view === "email" && <p className="m-0 max-w-[440px] text-[15px] leading-relaxed text-[#9A9AA3]">It runs in Chrome on your laptop. We&apos;ll email you the link so it&apos;s waiting there.</p>}
             <div className="mt-2 flex w-full justify-center"><InstallButtons view={view} /></div>
             <p className="m-0 max-w-[440px] text-[13px] leading-relaxed text-[#9A9AA3]">
               Free for students, no card.{view === "email" && " One email now and one reminder tomorrow."}{" "}
